@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Statement PDF to Excel on a Mac: 3 Ways and How to Check the Result</title>
+<meta name="description" content="How to get a PDF bank statement into Excel or Numbers on a Mac: copy and paste, Tabula, or a desktop converter, plus a running-balance formula that shows which rows are wrong.">
+<link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/bank-statement-pdf-to-excel-on-mac.html">
+<link rel="alternate" hreflang="en" href="https://vektorflow-labs.github.io/ledgerproof/bank-statement-pdf-to-excel-on-mac.html">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-white text-slate-800 antialiased">
+<header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<a href="index.html" class="flex items-center gap-2 font-bold"><img src="icon.png" alt="" class="w-7 h-7 rounded-md">LedgerProof</a>
+<a href="index.html#buy" class="text-sm font-semibold text-green-700">Get LedgerProof →</a></div></header>
+<main class="max-w-3xl mx-auto px-4 py-12">
+<p class="text-sm text-slate-500">Guide · 5 min read</p>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 leading-tight">Bank statement PDF to Excel on a Mac: 3 ways and how to check the result</h1>
+<p class="mt-5 text-lg text-slate-600">Most guides to this problem start with Excel's "From PDF" import, which is a Windows feature. On a Mac you need another route. Here are three that work, and a formula that tells you whether the rows you ended up with are the rows the bank printed.</p>
+
+<h2 class="text-2xl font-bold mt-10">First, check if you can skip the PDF</h2>
+<p class="mt-3">Your bank's website may let you export the same period as CSV, OFX or QFX. A file the bank generated is always cleaner than a table pulled out of a PDF. Look for "Download" or "Export" on the transactions page. The PDF route is for older statements, closed accounts, or statements someone emailed you.</p>
+
+<h2 class="text-2xl font-bold mt-10">Way 1: copy and paste</h2>
+<p class="mt-3">Open the PDF in Preview, select the transaction table, copy, and paste into Excel or Numbers. If everything lands in one column, use <i>Data → Text to Columns</i> in Excel and split on spaces or tabs. This is fine for one short statement. It gets slow and error-prone past a few pages, because dates, descriptions and amounts rarely line up the same way on every row.</p>
+
+<h2 class="text-2xl font-bold mt-10">Way 2: Tabula</h2>
+<p class="mt-3"><b>Tabula</b> is a free, open-source tool that runs on Mac, Windows and Linux. You open the PDF in your browser, draw a box around the transaction area, and export to CSV. It works well on statements with clear column lines and badly on statements where columns are only implied by spacing. It needs Java installed, and you have to redraw the box if the layout changes from page to page. Scanned statements are not supported, because there is no text to read.</p>
+
+<h2 class="text-2xl font-bold mt-10">Way 3: a desktop converter</h2>
+<p class="mt-3">A converter that runs on your Mac does the table detection for you and exports straight to .xlsx or .csv. A local app also means the statement never leaves your computer, which matters when the file is a client's. Online converters ask you to upload the PDF, so read the privacy terms before using one for financial records.</p>
+
+<h2 class="text-2xl font-bold mt-10">Whatever you use, test the result</h2>
+<p class="mt-3">Every method above can silently drop a row, merge two rows, or turn a 6 into an 8. A bank statement gives you a way to catch that, because it prints a balance after (almost) every line. If the extraction is right, each balance equals the previous balance plus the amount on that row.</p>
+<p class="mt-3">Put the date in column A, the description in B, the signed amount in C (money out negative) and the printed balance in D, with headers in row 1. In E3, fill down:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=IF(ROUND(D2+C3-D3,2)=0,"ok","CHECK")</pre>
+<p class="mt-3">Row 2 is your first transaction, so its balance is your starting point. From row 3 down, any "CHECK" marks the row where the numbers stop adding up. A misread amount flags only its own row. A misread balance flags its own row and the one below it, so look at the first "CHECK" of a pair. The ROUND matters: without it, floating-point noise can turn a correct row into a false alarm.</p>
+<p class="mt-3">For a whole statement, one number is enough: the opening balance plus the sum of all amounts minus the closing balance should be 0.00.</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=ROUND(D2-C2+SUM(C2:C300)-D300,2)     → 0 when nothing is missing</pre>
+<p class="mt-3">Here D2-C2 recovers the balance before the first transaction, and row 300 stands for your last row. Adjust the range to your data. A zero here does not prove every row is right (two errors can cancel), but a non-zero result proves something is wrong.</p>
+
+<h2 class="text-2xl font-bold mt-10">Common Mac-specific snags</h2>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li>Numbers can reinterpret dates and amounts using your regional settings. Check that <code>03/04</code> is the date you think it is.</li>
+<li>Opening a CSV in Excel for Mac with accented characters in descriptions can garble them. Import it with <i>Data → From Text/CSV</i> and choose UTF-8.</li>
+<li>Amounts with the other style of separators (1.234,56 vs 1,234.56) arrive as text. Excel will not sum them until you fix them.</li>
+</ul>
+
+<h2 class="text-2xl font-bold mt-10">Doing this every month?</h2>
+<p class="mt-3"><b>LedgerProof</b> runs on Windows, Mac and Linux. It converts PDF bank statements to Excel and CSV on your own computer, and it compares every row with the balances printed on the statement, flagging the ones that don't add up. That is the check above, done for you on each file. The free Lite edition converts 2 statements at a time, so you can test it on your own PDFs before deciding on anything else.</p>
+<div class="mt-8 rounded-2xl border-2 border-green-600 p-6 text-center">
+<p class="font-bold text-lg">Try it free first</p>
+<p class="text-slate-600 mt-1">The Lite edition converts 2 statements at a time to Excel and CSV, with the same balance check.</p>
+<a href="https://vektorflow-labs.github.io/ledgerproof/download.html" class="inline-block mt-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3">Download LedgerProof Lite</a>
+<p class="mt-3 text-sm text-slate-600">Or <a class="underline" href="index.html">get the full version</a> ($29 once).</p></div>
+<p class="mt-10 text-sm text-slate-500">Also read: <a class="underline" href="pdf-bank-statement-to-excel.html">PDF bank statement to Excel</a> · <a class="underline" href="reconcile-bank-statement-in-excel.html">Reconcile a bank statement in Excel</a> · <a class="underline" href="free-bank-reconciliation-template-excel.html">Free reconciliation template</a></p>
+</main>
+<footer class="py-10 text-center text-sm text-slate-500">© VektorFlow Labs · LedgerProof</footer>
+</body></html>
