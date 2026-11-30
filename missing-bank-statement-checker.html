@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Missing Bank Statement Checker | Find Gaps in Statement Dates</title>
+<meta name="description" content="Type or paste the period and balances of each bank statement to find dates not covered, overlaps, duplicates and balance differences. Free, runs in your browser, nothing is uploaded. Does not read PDFs.">
+<link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/missing-bank-statement-checker.html">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
+<style>
+.sc-box input[type=text],.sc-box select,.sc-box textarea{border:1px solid #94a3b8;border-radius:.5rem;padding:.4rem .5rem;background:#fff;width:100%;font-size:.875rem}
+.sc-box label{display:block;font-size:.875rem;font-weight:600}
+.sc-box label span.sc-hint{display:block;font-weight:400;color:#475569;font-size:.8rem}
+.sc-box :focus-visible,.sc-btn:focus-visible,summary:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.sc-grid2{display:grid;grid-template-columns:1fr;gap:.75rem}
+@media(min-width:640px){.sc-grid2{grid-template-columns:1fr 1fr}}
+.sc-scroll{overflow-x:auto;max-width:100%;position:relative}
+.sc-rows{border-collapse:collapse;width:100%;min-width:640px;font-size:.85rem}
+.sc-rows th{text-align:left;font-size:.75rem;padding:.25rem .3rem;color:#334155}
+.sc-rows td{padding:.15rem .2rem;vertical-align:middle}
+.sc-rows td.sc-n{width:2rem;text-align:right;color:#475569;padding-right:.4rem}
+.sc-rows td.sc-st{width:3.5rem;font-size:.8rem;color:#334155}
+.sc-rows input{min-width:5.5rem}
+.sc-rows td:nth-child(2) input{min-width:11.5rem}
+.sc-rows td:nth-child(3) input,.sc-rows td:nth-child(4) input{min-width:7.5rem}
+.sc-btn{border:1px solid #475569;border-radius:.6rem;background:#fff;color:#0f172a;padding:.5rem .9rem;font-weight:600;font-size:.875rem;cursor:pointer}
+.sc-btn:hover{background:#f1f5f9}
+.sc-btn.sc-main{background:#15803d;border-color:#15803d;color:#fff}
+.sc-btn.sc-main:hover{background:#166534}
+.sc-small{padding:.2rem .5rem;font-size:.75rem}
+.sc-bad{color:#b91c1c;font-weight:700}
+.sc-errrow input{border-color:#b91c1c!important;background:#fef2f2!important}
+.sc-sum{border:2px solid #475569;border-radius:1rem;padding:1rem;background:#fff}
+.sc-sum.sc-errors{border-color:#b91c1c}.sc-sum.sc-gaps{border-color:#b45309}.sc-sum.sc-review{border-color:#1d4ed8}.sc-sum.sc-clear{border-color:#15803d}
+.sc-head{font-weight:700;font-size:1.05rem;margin-bottom:.4rem}
+.sc-list{list-style:disc;padding-left:1.25rem;margin-top:.5rem;font-size:.9rem}
+.sc-h{font-weight:700;font-size:1.1rem;margin-top:1.5rem;margin-bottom:.5rem}
+.sc-t{border-collapse:collapse;width:100%;font-size:.8rem}
+.sc-t th,.sc-t td{border:1px solid #cbd5e1;padding:.3rem .45rem;text-align:left;vertical-align:top}
+.sc-t thead th{background:#e2e8f0}
+.sc-grid td{white-space:nowrap;text-align:center;font-weight:600}
+.sc-grid th[scope=row]{background:#f8fafc;white-space:nowrap}
+.sc-c-ok{background:#dcfce7;color:#14532d}
+.sc-c-part{background:#fef3c7;color:#78350f}
+.sc-c-miss{background:#fee2e2;color:#7f1d1d}
+.sc-c-out{background:#f1f5f9;color:#334155}
+.sc-legend,.sc-fine,.sc-raw{font-size:.8rem;color:#334155}
+.sc-fine{margin-top:1rem}
+.sc-cap{caption-side:top;text-align:left;font-size:.8rem;color:#334155;padding-bottom:.25rem}
+.sc-printonly{display:none}
+@media print{
+ header,footer,.sc-noprint,.sc-actions{display:none!important}
+ body{background:#fff}
+ main{padding:0!important;max-width:none!important}
+ .sc-printonly{display:block}
+ .sc-scroll{overflow:visible}
+ .sc-sum,.sc-t tr{break-inside:avoid}
+ .sc-c-ok,.sc-c-part,.sc-c-miss,.sc-c-out,.sc-t thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script src="statement-checker.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can it read my PDF statements?", "acceptedAnswer": {"@type": "Answer", "text": "No. This tool only works with the values you type or paste. If your statements are PDFs, you read the period and the two balances from each one and enter them. LedgerProof, described below, is a separate app for converting PDF statements."}}, {"@type": "Question", "name": "Is anything uploaded or saved?", "acceptedAnswer": {"@type": "Answer", "text": "No. The check makes no network requests, and the page sets no cookies and uses no browser storage. Use \"Clear all\" to empty every field. Files you download, text you copy and pages you print stay wherever you put them."}}, {"@type": "Question", "name": "What does \"no dates not covered\" mean?", "acceptedAnswer": {"@type": "Answer", "text": "Only that the dates you entered leave no uncovered days in the range checked. It does not show that the statements are genuine or that every transaction is on them. Without review dates the range is only between the first and last statement of each account."}}, {"@type": "Question", "name": "Why does it say \"not checked across a gap\"?", "acceptedAnswer": {"@type": "Answer", "text": "When statements are missing between two entries, their balances belong to different points in time, so a match or a mismatch would prove nothing. The tool shows the closing balance before the gap and the opening balance after it so you can review them yourself."}}, {"@type": "Question", "name": "Which date and number formats work?", "acceptedAnswer": {"@type": "Answer", "text": "Dates as YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY. If a slash date could be read both ways, you choose the format in the settings and the tool never guesses. Amounts can use 1,234.56 or 1.234,56, negatives, parentheses and currency symbols. Rows that cannot be read stay in the results as errors with their row number."}}]}</script>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+<header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<a href="index.html" class="flex items-center gap-2 font-bold"><img src="icon.png" alt="" class="w-7 h-7 rounded-md">LedgerProof</a>
+<a href="index.html#buy" class="text-sm font-semibold text-green-700">Get LedgerProof →</a></div></header>
+<main class="max-w-3xl mx-auto px-4 py-12 sc-box">
+<div class="sc-noprint">
+<p class="text-sm text-slate-500">Free tool · nothing is uploaded</p>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 leading-tight">Missing bank statement checker</h1>
+<p class="mt-5 text-lg text-slate-600">Enter the period and balances of each bank statement you have. The tool lists the dates not covered by the statements entered, overlaps, duplicate periods, and places where one statement's closing balance does not match the next statement's opening balance.</p>
+<p class="mt-4 rounded-xl border-2 border-slate-400 bg-slate-50 p-4 text-sm"><b>This tool does not read PDFs.</b> You type or paste five values per statement: account label, period start, period end, opening balance and closing balance. It only checks the dates and balances you enter. It does not prove that documents are authentic or complete, and it is not legal or accounting advice. Everything runs in this page: it makes no network calls with your data, sets no cookies and does not save what you enter.</p>
+</div>
+
+<section class="mt-8 rounded-2xl border border-slate-200 p-5 md:p-6 bg-slate-50 sc-noprint">
+<h2 class="font-semibold text-lg">1. Settings</h2>
+<div class="sc-grid2 mt-3">
+<label for="sc-datefmt">Date format for dates written with slashes
+<select id="sc-datefmt"><option value="auto">Ask me when unclear (do not guess)</option><option value="mdy">MM/DD/YYYY</option><option value="dmy">DD/MM/YYYY</option></select>
+<span class="sc-hint">YYYY-MM-DD always works. A date like 03/04/2026 is an error until you choose.</span></label>
+<label for="sc-numfmt">Number format
+<select id="sc-numfmt"><option value="auto">Ask me when unclear (do not guess)</option><option value="us">1,234.56 (comma for thousands)</option><option value="eu">1.234,56 (dot for thousands)</option></select>
+<span class="sc-hint">An amount like 1,234 is an error until you choose. Negatives, parentheses and currency symbols are accepted. A blank balance means "not checked", not zero.</span></label>
+<label for="sc-from">Review from (optional)
+<input id="sc-from" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off">
+<span class="sc-hint">First date the statements should cover.</span></label>
+<label for="sc-to">Review to (optional)
+<input id="sc-to" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off">
+<span class="sc-hint">Last date the statements should cover.</span></label>
+</div>
+<p class="text-sm text-slate-600 mt-2">Without review dates, the tool can only check between the first and last statement of each account. It cannot tell whether earlier or later statements exist.</p>
+<label for="sc-expected" class="mt-4">Accounts you expect (optional, one label per line)
+<textarea id="sc-expected" autocomplete="off" rows="3" placeholder="Checking (USD)&#10;Savings (USD)"></textarea>
+<span class="sc-hint">An expected account with no statements is flagged. The tool does not compare currencies: enter each currency as a separate account, for example "Savings (USD)" and "Savings (EUR)".</span></label>
+
+<h2 class="font-semibold text-lg mt-6">2. Statements</h2>
+<p class="text-sm text-slate-600 mt-1">One row per statement. Use the statement's printed period, not the calendar month. Limits: 2,000 rows, and a 100-year span of dates.</p>
+<div class="sc-scroll mt-3"><table class="sc-rows"><caption class="sr-only">Statements entered</caption>
+<thead><tr><th scope="col"><span class="sr-only">Row</span>#</th><th scope="col">Account label</th><th scope="col">Period start</th><th scope="col">Period end</th><th scope="col">Opening balance</th><th scope="col">Closing balance</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+<tbody id="sc-body"></tbody></table></div>
+<p id="sc-count" class="text-xs text-slate-600 mt-1" aria-live="polite"></p>
+<div class="mt-3 flex flex-wrap items-center gap-3">
+<button type="button" id="sc-add" class="sc-btn">Add row</button>
+<button type="button" id="sc-check" class="sc-btn sc-main">Check statements</button>
+<a href="#" id="sc-sample" class="text-sm underline text-slate-700">Load a fictional sample</a>
+<button type="button" id="sc-clear" class="sc-btn">Clear all</button></div>
+<p id="sc-msg" class="text-sm mt-3 text-slate-700" role="status" aria-live="polite"></p>
+
+<h2 class="font-semibold text-lg mt-6">Or paste or load rows</h2>
+<label for="sc-paste" class="mt-2">Paste from a spreadsheet (tab-separated) or CSV, with or without a header row
+<textarea id="sc-paste" autocomplete="off" rows="4" class="font-mono" placeholder="Checking (USD)&#9;2026-01-01&#9;2026-01-31&#9;1000.00&#9;1250.00"></textarea></label>
+<div class="mt-2 flex flex-wrap items-center gap-3">
+<button type="button" id="sc-loadpaste" class="sc-btn">Add pasted rows to the table</button>
+<label for="sc-file" class="text-sm font-normal inline-flex items-center gap-2">or a CSV file <input id="sc-file" type="file" accept=".csv,.tsv,.txt,text/csv" class="text-sm w-auto"></label></div>
+<p class="text-xs text-slate-600 mt-2">Column order: account, period start, period end, opening balance, closing balance. The file is read in your browser and is not uploaded. You can also paste straight into the first table cell.</p>
+</section>
+
+<section id="sc-results-wrap" class="mt-8 hidden" aria-labelledby="sc-res-h">
+<h2 id="sc-res-h" class="text-2xl font-bold">Results</h2>
+<p class="sc-printonly text-sm">Missing bank statement check. Checks only the dates and balances typed in. Not legal or accounting advice.</p>
+<div id="sc-actions" class="sc-actions mt-3 flex flex-wrap items-center gap-3">
+<button type="button" id="sc-csv" class="sc-btn">Download CSV</button>
+<button type="button" id="sc-copy" class="sc-btn">Copy list of dates not covered</button>
+<button type="button" id="sc-print" class="sc-btn">Print</button>
+<span id="sc-copymsg" class="text-sm text-slate-700" role="status" aria-live="polite"></span></div>
+<label for="sc-copybox" class="sr-only">List of dates not covered, for manual copying</label>
+<textarea id="sc-copybox" rows="5" class="hidden mt-2 font-mono sc-actions"></textarea>
+<div id="sc-results" class="mt-4"></div>
+</section>
+
+<div class="sc-noprint">
+<h2 class="text-2xl font-bold mt-12">How the check works</h2>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li><b>Coverage:</b> for each account the statements are sorted by date. The tool follows the furthest end date seen so far, so a statement nested inside a longer one does not cover up a real gap after it.</li>
+<li><b>Consecutive:</b> a statement that starts the day after the previous end date, or on that same day, counts as consecutive. A shared boundary day is shown as a note, not as a missing or overlapping period.</li>
+<li><b>Gaps:</b> any dates between statements, and (with review dates) at the start and end, are listed as dates not covered by the statements entered, with exact dates and day counts. With review dates, only days inside them are counted.</li>
+<li><b>Balances:</b> for consecutive statements with no duplicate or overlap, the closing balance is compared with the next opening balance, in whole cents. Across a gap the tool shows "not checked across a gap" and both balances. Equal balances across a gap do not show that nothing happened in it.</li>
+<li><b>Grid:</b> each month is marked complete, partial (with days covered), missing, or outside the review. Statement cycles that run mid-month, such as the 15th to the 14th, are not treated as missing months.</li>
+</ul>
+<p class="mt-3">Not sure how to build the list? Read <a class="underline" href="how-to-check-for-missing-bank-statements.html">how to check for missing bank statements</a>, which includes Excel formulas for the main checks.</p>
+
+<h2 class="text-2xl font-bold mt-10">Questions</h2>
+<div class="mt-3 space-y-3">
+<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">Can it read my PDF statements?</summary><p class="mt-3 text-slate-600">No. This tool only works with the values you type or paste. If your statements are PDFs, you read the period and the two balances from each one and enter them. LedgerProof, described below, is a separate app for converting PDF statements.</p></details>
+<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">Is anything uploaded or saved?</summary><p class="mt-3 text-slate-600">No. The check makes no network requests, and the page sets no cookies and uses no browser storage. Use "Clear all" to empty every field. Files you download, text you copy and pages you print stay wherever you put them.</p></details>
+<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">What does "no dates not covered" mean?</summary><p class="mt-3 text-slate-600">Only that the dates you entered leave no uncovered days in the range checked. It does not show that the statements are genuine or that every transaction is on them. Without review dates the range is only between the first and last statement of each account.</p></details>
+<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">Why does it say "not checked across a gap"?</summary><p class="mt-3 text-slate-600">When statements are missing between two entries, their balances belong to different points in time, so a match or a mismatch would prove nothing. The tool shows the closing balance before the gap and the opening balance after it so you can review them yourself.</p></details>
+<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">Which date and number formats work?</summary><p class="mt-3 text-slate-600">Dates as YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY. If a slash date could be read both ways, you choose the format in the settings and the tool never guesses. Amounts can use 1,234.56 or 1.234,56, negatives, parentheses and currency symbols. Rows that cannot be read stay in the results as errors with their row number.</p></details>
+</div>
+
+<div class="mt-10 rounded-2xl border-2 border-green-600 p-6 text-center">
+<p class="font-bold text-lg">Have the statements as PDFs?</p>
+<p class="text-slate-600 mt-1">LedgerProof is a separate app that converts PDF bank statements and flags rows that do not match the balances printed on the statement. The free Lite edition converts 2 statements at a time, to Excel and CSV only. It does not fill in this checker.</p>
+<a href="https://vektorflow-labs.github.io/ledgerproof/download.html" class="inline-block mt-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3">Download LedgerProof Lite (free)</a></div>
+<p class="mt-10 text-sm text-slate-500">Also: <a class="underline" href="how-to-check-for-missing-bank-statements.html">How to check for missing bank statements</a> · <a class="underline" href="reconcile-bank-statement-in-excel.html">Reconcile a bank statement in Excel</a> · <a class="underline" href="pdf-bank-statement-to-excel.html">PDF bank statement to Excel</a></p>
+</div>
+</main>
+<footer class="py-10 text-center text-sm text-slate-500">© VektorFlow Labs · LedgerProof</footer>
+</body></html>

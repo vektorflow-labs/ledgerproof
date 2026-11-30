@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Check a Set of Bank Statements for Missing Periods (With Excel Formulas)</title>
+<meta name="description" content="A step-by-step way to check whether a set of bank statements covers every date: list the accounts, record statement periods, find gaps, compare closing and opening balances, and what a mismatch does and does not show.">
+<link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/how-to-check-for-missing-bank-statements.html">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-white text-slate-800 antialiased">
+<header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<a href="index.html" class="flex items-center gap-2 font-bold"><img src="icon.png" alt="" class="w-7 h-7 rounded-md">LedgerProof</a>
+<a href="index.html#buy" class="text-sm font-semibold text-green-700">Get LedgerProof →</a></div></header>
+<main class="max-w-3xl mx-auto px-4 py-12">
+<p class="text-sm text-slate-500">Guide · 6 min read</p>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 leading-tight">How to check a set of bank statements for missing periods</h1>
+<p class="mt-5 text-lg text-slate-600">Before anyone relies on a pile of statements, someone has to answer a plain question: does the set cover every date, for every account? You can do it with a pen, a spreadsheet or the <a class="underline" href="missing-bank-statement-checker.html">free missing statement checker</a>. The steps are the same.</p>
+
+<h2 class="text-2xl font-bold mt-10">Step 1: list the accounts first</h2>
+<p class="mt-3">Start from the accounts that should exist, not from the files you happen to have. Write one line per account: the label you will use, the institution, the last four digits if you have them, and the currency. Treat each currency as its own account, because balances in different currencies cannot be compared. Where does the list come from? Earlier statements, tax records, account opening papers or a conversation with the account holder. An account that appears in none of your files is invisible to every later step unless it is on this list.</p>
+
+<h2 class="text-2xl font-bold mt-10">Step 2: record the statement period, not the calendar month</h2>
+<p class="mt-3">For each statement, write down the period printed on it: first date, last date, opening balance and closing balance. Many statements run from the 15th to the 14th, or from the 3rd to the 2nd. If you note them as "January" or "February", you will either invent gaps that do not exist or miss real ones. Copy the printed dates exactly, and leave a balance blank if you cannot read it. A blank is not the same as zero.</p>
+
+<h2 class="text-2xl font-bold mt-10">Step 3: find the gaps</h2>
+<p class="mt-3">Work one account at a time. Sort by start date, then compare each start date with the furthest end date seen so far. Using the furthest end matters: if one statement covers a whole year and another covers March inside it, the next statement should be compared with December, not with March.</p>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li><b>Starts the day after the furthest end:</b> consecutive, nothing missing.</li>
+<li><b>Starts on the same day as that end:</b> also consecutive. The two statements share a boundary day, which is a note, not a problem.</li>
+<li><b>Starts earlier:</b> the periods overlap. Check whether it is a duplicate or a different statement.</li>
+<li><b>Starts later than the next day:</b> dates not covered. Write the exact range, such as 2026-03-01 to 2026-03-31.</li>
+</ul>
+<p class="mt-3">If you know the period under review, check the edges too: is there a statement covering the first date, and one covering the last? Without that, you can only check between the first and last statement you hold.</p>
+
+<h2 class="text-2xl font-bold mt-10">Step 4: compare each closing balance with the next opening balance</h2>
+<p class="mt-3">For two consecutive statements, the closing balance of the first should equal the opening balance of the second. Compare them in whole cents so rounding cannot mask a one-cent difference. Do this only when nothing is missing or duplicated between the two statements. Across a gap, do not record a pass or a fail. The balances belong to different dates, so a match proves nothing, and equal balances on either side of a gap do not show that nothing happened inside it.</p>
+
+<h2 class="text-2xl font-bold mt-10">What a mismatch does and does not show</h2>
+<p class="mt-3">A difference between a closing and an opening balance shows that the two numbers on the page are not equal. It can come from a typing error, a statement from a different account, a pending item that the bank handled differently, a corrected balance, or a missing statement that was not on your list. It does not show why, and it does not show who is responsible. Treat it as a question to ask. In the same way, a set with no gaps and matching balances only shows that the dates and numbers you entered are consistent. It does not show that the documents are genuine or that every transaction is on them.</p>
+
+<h2 class="text-2xl font-bold mt-10">A worked example (fictional)</h2>
+<p class="mt-3">One account, "Example Checking (USD)", with five statements:</p>
+<div class="overflow-x-auto mt-3"><table class="text-sm border-collapse w-full">
+<thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 text-left">Period start</th><th class="border border-slate-300 p-2 text-left">Period end</th><th class="border border-slate-300 p-2 text-right">Opening</th><th class="border border-slate-300 p-2 text-right">Closing</th></tr></thead>
+<tbody>
+<tr><td class="border border-slate-300 p-2">2026-01-01</td><td class="border border-slate-300 p-2">2026-01-31</td><td class="border border-slate-300 p-2 text-right">1,000.00</td><td class="border border-slate-300 p-2 text-right">1,250.00</td></tr>
+<tr><td class="border border-slate-300 p-2">2026-02-01</td><td class="border border-slate-300 p-2">2026-02-28</td><td class="border border-slate-300 p-2 text-right">1,250.00</td><td class="border border-slate-300 p-2 text-right">1,100.50</td></tr>
+<tr><td class="border border-slate-300 p-2">2026-04-01</td><td class="border border-slate-300 p-2">2026-04-30</td><td class="border border-slate-300 p-2 text-right">1,180.50</td><td class="border border-slate-300 p-2 text-right">1,300.00</td></tr>
+<tr><td class="border border-slate-300 p-2">2026-05-01</td><td class="border border-slate-300 p-2">2026-05-31</td><td class="border border-slate-300 p-2 text-right">1,300.00</td><td class="border border-slate-300 p-2 text-right">1,295.00</td></tr>
+<tr><td class="border border-slate-300 p-2">2026-06-01</td><td class="border border-slate-300 p-2">2026-06-30</td><td class="border border-slate-300 p-2 text-right">1,290.00</td><td class="border border-slate-300 p-2 text-right">1,400.00</td></tr>
+</tbody></table></div>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li>January to February: consecutive, and 1,250.00 equals 1,250.00.</li>
+<li>February to April: dates not covered, 2026-03-01 to 2026-03-31 (31 days). Balances of 1,100.50 before and 1,180.50 after are not compared.</li>
+<li>April to May: consecutive, 1,300.00 equals 1,300.00.</li>
+<li>May to June: consecutive, but 1,295.00 against 1,290.00 is a difference of 5.00, with the opening balance lower. That is a question to ask, not a conclusion.</li>
+</ul>
+
+<h2 class="text-2xl font-bold mt-10">The main checks in Excel</h2>
+<p class="mt-3">Put one statement per row, sorted by account and then start date. Use real dates, not text. Columns: A account, B start, C end, D opening, E closing, with headers in row 1. In F2:J2 enter these formulas and fill them down. They need Excel 2019 or Microsoft 365 for <code>MAXIFS</code>, and the date text format in <code>TEXT</code> may differ in other languages.</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">F2  Furthest earlier end:
+=IF(COUNTIF(A$1:A1,A2)=0,"",MAXIFS(C$1:C1,A$1:A1,A2))
+
+G2  Status:
+=IF(F2="","first",IF(B2&lt;F2,"overlap",IF(B2=F2,"shared day",IF(B2=F2+1,"next day","gap"))))
+
+H2  Days not covered:
+=IF(G2="gap",B2-F2-1,"")
+
+I2  Dates not covered:
+=IF(G2="gap",TEXT(F2+1,"yyyy-mm-dd")&amp;" to "&amp;TEXT(B2-1,"yyyy-mm-dd"),"")
+
+J2  Closing vs next opening:
+=IF(OR(G2="next day",G2="shared day"),IF(OR(C1&lt;&gt;F2,G1="overlap"),"not checked (overlap nearby)",IF(OR(D2="",E1=""),"not checked (blank balance)",ROUND(D2-E1,2))),IF(G2="gap","not checked across a gap",IF(G2="overlap","not checked (overlap)","")))</pre>
+<p class="mt-3">"shared day" and "next day" are both treated as consecutive. A gap shows its exact range and is never compared on balances. A result of 0 in column J means the balances agree. Any other number is the difference, rounded to cents. Sort out every row marked "overlap" (which includes duplicates) before you rely on column J, because an overlap can also affect the comparison on the row above it. These formulas were tested in Excel on cases that include shared boundary days, overlaps, a statement nested inside another, blank balances and one-cent differences.</p>
+
+<h2 class="text-2xl font-bold mt-10">Checklist of neutral follow-up questions</h2>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li>Is the account on the list of accounts expected, and is its label spelled the same everywhere?</li>
+<li>Do any dates fall outside the first and last statement held? Is there a review period to check against?</li>
+<li>For each range of dates not covered, is there a statement that has not been entered yet?</li>
+<li>For each overlap or duplicate, are the two statements really the same period?</li>
+<li>For each balance difference, were the numbers typed correctly, and are both statements from the same account and currency?</li>
+<li>Was any balance left blank because it could not be read?</li>
+<li>Who can supply the statements or explain the difference, and what would they need to see?</li>
+</ul>
+
+<h2 class="text-2xl font-bold mt-10">Skip the formulas</h2>
+<p class="mt-3">The <a class="underline" href="missing-bank-statement-checker.html">missing bank statement checker</a> runs these checks in your browser, shows an account-by-month grid, and exports a CSV. It does not read PDFs and does not upload anything. This guide is not legal or accounting advice.</p>
+<div class="mt-8 rounded-2xl border-2 border-green-600 p-6 text-center">
+<p class="font-bold text-lg">Statements only as PDFs?</p>
+<p class="text-slate-600 mt-1">LedgerProof is a separate app that converts PDF bank statements and flags rows that do not match the balances printed on the statement. The free Lite edition converts 2 statements at a time, to Excel and CSV only.</p>
+<a href="https://vektorflow-labs.github.io/ledgerproof/download.html" class="inline-block mt-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3">Download LedgerProof Lite (free)</a></div>
+<p class="mt-10 text-sm text-slate-500">Also read: <a class="underline" href="missing-bank-statement-checker.html">Free missing bank statement checker</a> · <a class="underline" href="reconcile-bank-statement-in-excel.html">Reconcile a bank statement in Excel</a> · <a class="underline" href="pdf-bank-statement-to-excel.html">PDF bank statement to Excel</a></p>
+</main>
+<footer class="py-10 text-center text-sm text-slate-500">© VektorFlow Labs · LedgerProof</footer>
+</body></html>
