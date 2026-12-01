@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de bancos en Excel: cómo llevarlo y cuadrarlo con el extracto</title>
+<meta name="description" content="Cómo armar un libro de bancos en Excel: columnas, saldo acumulado, marca de movimientos que ya aparecen en el extracto y una fórmula para comprobar que el libro y el banco cuadran. Con ejemplo numérico.">
+<link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/libro-de-bancos-en-excel.html">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-white text-slate-800 antialiased">
+<header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<a href="index.html" class="flex items-center gap-2 font-bold"><img src="icon.png" alt="" class="w-7 h-7 rounded-md">LedgerProof</a>
+<a href="https://vektorflow-labs.github.io/ledgerproof/descargar.html" class="text-sm font-semibold text-green-700">Descarga gratis →</a></div></header>
+<main class="max-w-3xl mx-auto px-4 py-12">
+<p class="text-sm text-slate-500">Guía · 4 min de lectura</p>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 leading-tight">Libro de bancos en Excel: cómo llevarlo y cuadrarlo con el extracto</h1>
+<p class="mt-5 text-lg text-slate-600">El libro de bancos es tu propio registro de lo que entra y sale de una cuenta: lo anotas cuando haces el pago o el depósito, no cuando el banco lo procesa. Por eso casi nunca coincide al centavo con el extracto del mismo día. Lo importante es poder explicar la diferencia. Esta guía arma el libro en Excel con fórmulas normales y termina con esa comprobación.</p>
+
+<h2 class="text-2xl font-bold mt-10">1. Las columnas</h2>
+<p class="mt-3">Una hoja por cada cuenta bancaria, con estas columnas desde la fila 1:</p>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li><b>A, Fecha</b> en que hiciste la operación.</li>
+<li><b>B, Comprobante</b>: número de transferencia, cheque, recibo o factura.</li>
+<li><b>C, Concepto</b>: a quién y por qué.</li>
+<li><b>D, Ingreso</b>: depósitos y cobros, en positivo.</li>
+<li><b>E, Egreso</b>: pagos, comisiones e impuestos, también en positivo.</li>
+<li><b>F, Saldo</b>: se calcula solo.</li>
+<li><b>G, En extracto</b>: la fecha en que el banco lo registró. Vacía mientras no aparezca.</li>
+</ul>
+<p class="mt-3">Un detalle que confunde: en tu contabilidad un depósito va al <b>debe</b> de la cuenta Bancos, pero en el extracto aparece como <b>abono</b> o en el haber, porque el banco escribe desde su punto de vista. Con columnas llamadas Ingreso y Egreso evitas la duda.</p>
+
+<h2 class="text-2xl font-bold mt-10">2. El saldo acumulado</h2>
+<p class="mt-3">En la fila 2 escribe "Saldo inicial" en C2 y el importe en F2. Los movimientos empiezan en la fila 3. En <code>F3</code>:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=SI(Y(D3="";E3="");"";F2+D3-E3)</pre>
+<p class="mt-3">Arrástrala hacia abajo hasta la fila que quieras, por ejemplo la 500. Las filas sin importes quedan en blanco. Llena el libro de corrido: una fila vacía en el medio rompe el saldo de las siguientes. El saldo inicial tiene que ser el del extracto con el que empiezas, ajustado por los pagos o depósitos anteriores que el banco todavía no había registrado.</p>
+
+<h2 class="text-2xl font-bold mt-10">3. Marcar contra el extracto</h2>
+<p class="mt-3">Cuando llega el extracto, recórrelo línea por línea. Para cada movimiento del banco busca su fila en el libro y escribe en G la fecha del extracto. Pueden pasar tres cosas:</p>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li><b>Está en los dos:</b> márcalo y sigue.</li>
+<li><b>Está en el libro y no en el banco:</b> un cheque sin cobrar o un depósito en tránsito. Deja G vacía; se marcará el mes que viene.</li>
+<li><b>Está en el banco y no en el libro:</b> comisiones, impuestos, débitos automáticos, intereses. Agrégalo al libro y márcalo.</li>
+</ul>
+
+<h2 class="text-2xl font-bold mt-10">4. La comprobación</h2>
+<p class="mt-3">Escribe en <code>J1</code> el saldo del libro a la fecha de corte del extracto y en <code>J3</code> el saldo final que imprime el banco. En <code>J2</code> calcula cuánto debería mostrar el banco según tu libro:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=J1-SUMAR.SI.CONJUNTO(D3:D500;G3:G500;"")+SUMAR.SI.CONJUNTO(E3:E500;G3:G500;"")</pre>
+<p class="mt-3">Y en <code>J4</code>:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=SI(REDONDEAR(J2-J3;2)=0;"CUADRA";"REVISAR")</pre>
+<p class="mt-3">La fórmula toma en cuenta todas las filas hasta la 500, así que hazla antes de anotar movimientos posteriores al corte, o limita los rangos a la última fila del período.</p>
+<p class="mt-3">Ejemplo. Saldo inicial 10.000,00. Anotas un cobro de 2.500,00 (ya en el banco), un cheque de 800,00 (sin cobrar), un depósito de 1.200,00 (en tránsito) y una comisión de 35,00 (en el extracto). El libro da 12.865,00. Restas el depósito pendiente, sumas el cheque pendiente y quedan 12.465,00, que es lo que debe mostrar el banco.</p>
+
+<h2 class="text-2xl font-bold mt-10">5. Si dice REVISAR</h2>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li>Busca la diferencia exacta entre los importes: suele ser un movimiento sin anotar.</li>
+<li>Si la diferencia es el doble de un importe, está anotado como ingreso cuando era egreso, o al revés.</li>
+<li>Si se divide exactamente entre 9, sospecha de dos cifras invertidas (540 por 450).</li>
+<li>Revisa los pendientes de meses anteriores: alguno pudo cobrarse y seguir sin marca.</li>
+</ul>
+<p class="mt-3">Para dejar la conciliación presentada en una hoja aparte, usa la <a class="underline" href="plantilla-conciliacion-bancaria-excel.html">plantilla de conciliación bancaria en Excel</a>, que es gratis.</p>
+
+<h2 class="text-2xl font-bold mt-10">Si el extracto viene en PDF</h2>
+<p class="mt-3">Marcar es mucho más rápido con el extracto en Excel, porque puedes ordenar y buscar por importe. Si tu banco te da <a class="underline" href="convertir-ofx-a-excel.html">OFX</a> o <a class="underline" href="convertir-norma-43-a-excel.html">Norma 43</a>, hay conversores gratis en el navegador. Si solo hay PDF, <b>LedgerProof</b> es un programa para Windows, Mac y Linux que lo convierte a Excel o CSV en tu propia computadora, compara las filas con el saldo impreso y marca las que no cuadran para que las revises. No lleva el libro de bancos ni hace la conciliación por ti.</p>
+<p class="mt-3 text-sm text-slate-500">Cada banco tiene su diseño: pruébalo gratis con tus extractos antes de pagar.</p>
+<div class="mt-8 rounded-2xl border-2 border-green-600 p-6 text-center">
+<p class="font-bold text-lg">Pruébalo gratis con tus extractos</p>
+<p class="text-slate-600 mt-1">La edición Lite convierte 2 extractos por vez a Excel y CSV, con la misma comprobación de saldos.</p>
+<a href="https://vektorflow-labs.github.io/ledgerproof/descargar.html" class="inline-block mt-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3">Descargar LedgerProof Lite</a>
+<p class="mt-3 text-sm text-slate-600">Versión completa: USD 29, un solo pago. <a class="underline" href="conversor-extractos-bancarios-pdf-excel.html">Ver detalles</a></p></div>
+<p class="mt-10 text-sm text-slate-500">También: <a class="underline" href="convertir-extracto-bancario-pdf-a-excel.html">Convertir un extracto bancario PDF a Excel</a> · <a class="underline" href="resumen-gastos-por-categoria-extracto-bancario-excel.html">Resumen de gastos por categoría</a> · <a class="underline" href="convertir-csv-a-ofx-qif.html">Convertir CSV a OFX (gratis)</a></p>
+</main>
+<footer class="py-10 text-center text-sm text-slate-500">© VektorFlow Labs · LedgerProof</footer>
+</body></html>
