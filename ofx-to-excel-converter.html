@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free OFX to Excel Converter (QFX, QBO and QIF to Excel or CSV) | Runs in Your Browser</title>
-<meta name="description" content="Convert OFX, QFX, QBO (Web Connect) or QIF files to Excel or CSV for free, or to QuickBooks Online and Xero CSV. Runs in your browser, nothing is uploaded. Flags duplicate transaction IDs and shows the implied opening balance.">
+<title>Free OFX, QFX, QBO and QIF to Excel Converter</title>
+<meta name="description" content="Convert OFX, QFX, QBO or QIF files to Excel or CSV for free in your browser. Nothing is uploaded. Flags duplicate transaction IDs.">
 <link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/ofx-to-excel-converter.html">
 <link rel="alternate" hreflang="en" href="https://vektorflow-labs.github.io/ledgerproof/ofx-to-excel-converter.html">
 <link rel="alternate" hreflang="es" href="https://vektorflow-labs.github.io/ledgerproof/convertir-ofx-a-excel.html">
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
 <script src="ofx-converter.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Excel open an OFX file directly?", "acceptedAnswer": {"@type": "Answer", "text": "Not in a useful way. Excel has no OFX import, so the file opens as text full of tags like &lt;STMTTRN&gt; and &lt;TRNAMT&gt;. Converting it to .xlsx or CSV first gives you one clean row per transaction."}}, {"@type": "Question", "name": "Is my bank file uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The page reads the file with your browser and builds the download there. There's no server behind it: you can go offline after the page loads and it keeps working."}}, {"@type": "Question", "name": "Can I convert QIF to OFX, or OFX to QIF?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open a QIF file and choose OFX as the format, or open an OFX/QFX file and choose QIF. Check numbers, payees, memos and QIF categories are carried over."}}, {"@type": "Question", "name": "Can I import the result into QuickBooks Online or Xero?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose \"QuickBooks Online CSV\" (Date, Description, Amount with MM/DD/YYYY dates) or \"Xero CSV\" (Xero's statement template). Details in the QuickBooks CSV format and the Xero CSV format."}}, {"@type": "Question", "name": "My bank only gives me PDF statements. What then?", "acceptedAnswer": {"@type": "Answer", "text": "Then you need a PDF converter. LedgerProof reads PDF bank and credit card statements on your computer, exports to Excel, CSV, OFX, QIF, QuickBooks and Xero, and checks every row against the balances printed on the statement. The free Lite version converts 2 statements at a time."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free OFX, QFX, QBO and QIF to Excel Converter">
+<meta property="og:description" content="Convert OFX, QFX, QBO or QIF files to Excel or CSV for free in your browser. Nothing is uploaded. Flags duplicate transaction IDs.">
+<meta property="og:url" content="https://vektorflow-labs.github.io/ledgerproof/ofx-to-excel-converter.html">
+<meta property="og:image" content="https://vektorflow-labs.github.io/ledgerproof/og.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="bg-white text-slate-800 antialiased">
 <header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">

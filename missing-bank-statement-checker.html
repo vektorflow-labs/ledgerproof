@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Missing Bank Statement Checker | Find Gaps in Statement Dates</title>
-<meta name="description" content="Type or paste the period and balances of each bank statement to find dates not covered, overlaps, duplicates and balance differences. Free, runs in your browser, nothing is uploaded. Does not read PDFs.">
+<title>Free Missing Bank Statement Checker: Find Date Gaps</title>
+<meta name="description" content="Enter each statement's dates and balances to find gaps, overlaps, duplicates and balance differences. Free, nothing uploaded. Does not read PDFs.">
 <link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/missing-bank-statement-checker.html">
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
 <style>
@@ -59,6 +59,12 @@
 </style>
 <script src="statement-checker.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can it read my PDF statements?", "acceptedAnswer": {"@type": "Answer", "text": "No. This tool only works with the values you type or paste. If your statements are PDFs, you read the period and the two balances from each one and enter them. LedgerProof, described below, is a separate app for converting PDF statements."}}, {"@type": "Question", "name": "Is anything uploaded or saved?", "acceptedAnswer": {"@type": "Answer", "text": "No. The check makes no network requests, and the page sets no cookies and uses no browser storage. Use \"Clear all\" to empty every field. Files you download, text you copy and pages you print stay wherever you put them."}}, {"@type": "Question", "name": "What does \"no dates not covered\" mean?", "acceptedAnswer": {"@type": "Answer", "text": "Only that the dates you entered leave no uncovered days in the range checked. It does not show that the statements are genuine or that every transaction is on them. Without review dates the range is only between the first and last statement of each account."}}, {"@type": "Question", "name": "Why does it say \"not checked across a gap\"?", "acceptedAnswer": {"@type": "Answer", "text": "When statements are missing between two entries, their balances belong to different points in time, so a match or a mismatch would prove nothing. The tool shows the closing balance before the gap and the opening balance after it so you can review them yourself."}}, {"@type": "Question", "name": "Which date and number formats work?", "acceptedAnswer": {"@type": "Answer", "text": "Dates as YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY. If a slash date could be read both ways, you choose the format in the settings and the tool never guesses. Amounts can use 1,234.56 or 1.234,56, negatives, parentheses and currency symbols. Rows that cannot be read stay in the results as errors with their row number."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Missing Bank Statement Checker: Find Date Gaps">
+<meta property="og:description" content="Enter each statement's dates and balances to find gaps, overlaps, duplicates and balance differences. Free, nothing uploaded. Does not read PDFs.">
+<meta property="og:url" content="https://vektorflow-labs.github.io/ledgerproof/missing-bank-statement-checker.html">
+<meta property="og:image" content="https://vektorflow-labs.github.io/ledgerproof/og.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="bg-white text-slate-800 antialiased">
 <header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
