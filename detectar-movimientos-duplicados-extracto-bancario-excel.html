@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detectar movimientos duplicados en un extracto en Excel</title>
+<meta name="description" content="Encuentra movimientos bancarios repetidos en Excel sin borrar cargos legítimos: CONTAR.SI.CONJUNTO, saldo corrido y Quitar duplicados, paso a paso.">
+<link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/detectar-movimientos-duplicados-extracto-bancario-excel.html">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Detectar movimientos duplicados en un extracto en Excel">
+<meta property="og:description" content="Encuentra movimientos bancarios repetidos en Excel sin borrar cargos legítimos: CONTAR.SI.CONJUNTO, saldo corrido y Quitar duplicados, paso a paso.">
+<meta property="og:url" content="https://vektorflow-labs.github.io/ledgerproof/detectar-movimientos-duplicados-extracto-bancario-excel.html">
+<meta property="og:image" content="https://vektorflow-labs.github.io/ledgerproof/og.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="bg-white text-slate-800 antialiased">
+<header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<a href="index.html" class="flex items-center gap-2 font-bold"><img src="icon.png" alt="" class="w-7 h-7 rounded-md">LedgerProof</a>
+<a href="https://vektorflow-labs.github.io/ledgerproof/descargar.html" class="text-sm font-semibold text-green-700">Descarga gratis →</a></div></header>
+<main class="max-w-3xl mx-auto px-4 py-12">
+<p class="text-sm text-slate-500">Guía · 5 min de lectura</p>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 leading-tight">Cómo detectar movimientos duplicados en un extracto bancario en Excel</h1>
+<p class="mt-5 text-lg text-slate-600">Juntas dos descargas del banco que comparten unos días, o pegas una página dos veces, y los totales dejan de cuadrar. El problema es que dos filas iguales no siempre son un error: dos cafés del mismo precio el mismo día son dos movimientos reales. Esta guía separa un caso del otro antes de borrar nada.</p>
+
+<h2 class="text-2xl font-bold mt-10">1. Prepara la hoja</h2>
+<p class="mt-3">Pon los movimientos en cuatro columnas: <b>Fecha</b> (A), <b>Descripción</b> (B), <b>Importe</b> con signo (C) y <b>Saldo</b> (D), con los encabezados en la fila 1. Trabaja sobre una copia del archivo.</p>
+<p class="mt-3">Revisa que las fechas sean fechas y los importes sean números. Si <code>03/05</code> quedó como texto en una descarga y como fecha en otra, Excel no las verá iguales. Para limpiar espacios sobrantes en las descripciones, usa en una columna auxiliar <code>=ESPACIOS(B2)</code> y compara sobre esa columna.</p>
+
+<h2 class="text-2xl font-bold mt-10">2. Marca los candidatos</h2>
+<p class="mt-3">En <code>E2</code>, cuenta cuántas filas tienen la misma fecha, descripción e importe, y arrastra hasta el final:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=CONTAR.SI.CONJUNTO($A:$A;A2;$B:$B;B2;$C:$C;C2)</pre>
+<p class="mt-3">Todo lo que dé 2 o más es un candidato, nada más. Ojo: <code>CONTAR.SI.CONJUNTO</code> trata <code>*</code> y <code>?</code> como comodines y no admite criterios de más de 255 caracteres. Muchas descripciones de tarjeta traen asteriscos, así que revisa a la vista esas filas.</p>
+
+<h2 class="text-2xl font-bold mt-10">3. Usa el saldo para decidir</h2>
+<p class="mt-3">Si el extracto imprime saldo en cada línea, tienes una pista mucho mejor. Dos compras reales e idénticas dejan saldos distintos, porque la segunda parte del saldo que dejó la primera. Una fila copiada dos veces repite también el saldo. En <code>F2</code>:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=SI(CONTAR.SI.CONJUNTO($A$2:A2;A2;$C$2:C2;C2;$D$2:D2;D2)>1;"REPETIDA";"")</pre>
+<p class="mt-3">El rango crece al arrastrar la fórmula, así que la primera aparición queda libre y solo se marcan las siguientes. Confirma cada una en el PDF: puede pasar que haya un cargo, su devolución y el mismo cargo otra vez en el día, y entonces el saldo coincide aunque los tres sean reales. En ese caso verás la devolución en medio.</p>
+<p class="mt-3">Si tu banco solo imprime el saldo al final de cada día, las filas sin saldo no sirven para esta fórmula. Para ellas usa el control de totales del paso 5.</p>
+
+<h2 class="text-2xl font-bold mt-10">4. Comprueba la cadena de saldos</h2>
+<p class="mt-3">Con los movimientos ordenados del más antiguo al más reciente, en <code>G3</code>:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=SI(REDONDEAR(D2+C3-D3;2)=0;"OK";"REVISAR")</pre>
+<p class="mt-3">Una fila duplicada rompe la cadena, porque suma un importe que el saldo no refleja. Si lo repetido es un bloque entero (por ejemplo, tres días que vienen en dos descargas pegadas una detrás de otra), normalmente verás REVISAR solo en la primera fila del bloque: dentro de él los saldos vuelven a encadenar. Desde esa marca, baja mirando la columna F para ver dónde termina.</p>
+<p class="mt-3">No ordenes por fecha antes de este control si hay bloques repetidos: al mezclar las filas del mismo día cuesta mucho más leer qué pasó.</p>
+
+<h2 class="text-2xl font-bold mt-10">5. Borra y verifica</h2>
+<p class="mt-3">Cuando hayas confirmado los repetidos, filtra la columna F por "REPETIDA" y elimina esas filas. También puedes usar <b>Datos → Quitar duplicados</b> marcando juntas Fecha, Descripción, Importe y <b>Saldo</b>. Si dejas el saldo sin marcar, Excel borra también los cargos legítimos que se parecen, y no te avisa cuáles eran.</p>
+<p class="mt-3">Después, el control final, con los saldos que imprime el banco:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=REDONDEAR(saldo_inicial + SUMA(C:C) - saldo_final; 2)      → tiene que dar 0</pre>
+<p class="mt-3">Si el resultado es igual al importe de un movimiento, probablemente quede una copia o hayas borrado una fila real. Busca ese importe en la hoja y compáralo con el PDF. Un resultado en cero no descarta dos errores que se compensen, por eso conviene que la columna G también esté limpia.</p>
+
+<h2 class="text-2xl font-bold mt-10">Cómo evitar que vuelva a pasar</h2>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li><b>Descarga por meses completos.</b> Los rangos a medida son la causa habitual de los solapes.</li>
+<li><b>Agrega una columna Archivo</b> al pegar cada descarga. Si dos filas iguales vienen de archivos distintos, casi seguro es un solape.</li>
+<li><b>Cuadra cada extracto antes de unirlo.</b> Así sabes que cualquier diferencia posterior nació al juntar.</li>
+</ul>
+
+<h2 class="text-2xl font-bold mt-10">Si los extractos vienen en PDF</h2>
+<p class="mt-3">Antes de buscar duplicados hay que tener las filas en Excel y bien leídas. Para eso hicimos <b>LedgerProof</b>, un programa para Windows, Mac y Linux que convierte extractos bancarios en PDF a Excel o CSV en tu propia computadora y compara cada fila con el saldo impreso. Cuando juntas varios extractos que se solapan, quita los movimientos repetidos. Las filas que no cuadran quedan marcadas para que las revises tú. Más detalles en la página del <a class="underline" href="conversor-extractos-bancarios-pdf-excel.html">conversor de extractos bancarios PDF a Excel</a>.</p>
+<p class="mt-3 text-sm text-slate-500">Cada banco tiene su diseño: pruébalo gratis con tus extractos antes de pagar.</p>
+<div class="mt-8 rounded-2xl border-2 border-green-600 p-6 text-center">
+<p class="font-bold text-lg">Pruébalo gratis con tus extractos</p>
+<p class="text-slate-600 mt-1">La edición Lite convierte 2 extractos por vez a Excel y CSV, con la misma comprobación de saldos.</p>
+<a href="https://vektorflow-labs.github.io/ledgerproof/descargar.html" class="inline-block mt-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3">Descargar LedgerProof Lite</a>
+<p class="mt-3 text-sm text-slate-600">Versión completa: USD 29, un solo pago. <a class="underline" href="conversor-extractos-bancarios-pdf-excel.html">Ver detalles</a></p></div>
+<p class="mt-10 text-sm text-slate-500">También: <a class="underline" href="convertir-ofx-a-excel.html">Convertir OFX a Excel (gratis)</a> · <a class="underline" href="plantilla-conciliacion-bancaria-excel.html">Plantilla de conciliación bancaria en Excel (gratis)</a> · <a class="underline" href="libro-de-bancos-en-excel.html">Libro de bancos en Excel</a></p>
+</main>
+<footer class="py-10 text-center text-sm text-slate-500">© VektorFlow Labs · LedgerProof</footer>
+</body></html>
