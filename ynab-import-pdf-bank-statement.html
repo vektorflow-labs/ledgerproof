@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import a PDF Bank Statement into YNAB (Checked CSV)</title>
+<meta name="description" content="YNAB can't import a PDF statement. How to turn it into a CSV, QIF or OFX file YNAB accepts, check that no row is missing, and avoid duplicates.">
+<link rel="canonical" href="https://vektorflow-labs.github.io/ledgerproof/ynab-import-pdf-bank-statement.html">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Import a PDF Bank Statement into YNAB (Checked CSV)">
+<meta property="og:description" content="YNAB can't import a PDF statement. How to turn it into a CSV, QIF or OFX file YNAB accepts, check that no row is missing, and avoid duplicates.">
+<meta property="og:url" content="https://vektorflow-labs.github.io/ledgerproof/ynab-import-pdf-bank-statement.html">
+<meta property="og:image" content="https://vektorflow-labs.github.io/ledgerproof/og.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="bg-white text-slate-800 antialiased">
+<header class="border-b border-slate-100"><div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<a href="index.html" class="flex items-center gap-2 font-bold"><img src="icon.png" alt="" class="w-7 h-7 rounded-md">LedgerProof</a>
+<a href="index.html#buy" class="text-sm font-semibold text-green-700">Get LedgerProof →</a></div></header>
+<main class="max-w-3xl mx-auto px-4 py-12">
+<p class="text-sm text-slate-500">Guide · 4 min read</p>
+<h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 leading-tight">How to import a PDF bank statement into YNAB</h1>
+<p class="mt-5 text-lg text-slate-600">YNAB's File-Based Import takes files such as CSV, QFX, OFX and QIF. A PDF statement isn't on that list. If your bank only gives you PDFs for the months you need, you have to turn them into one of those formats first. The work is simple, and the part worth care is checking that every row came across.</p>
+
+<h2 class="text-2xl font-bold mt-10">1. Look for a download from the bank first</h2>
+<p class="mt-3">Sign in to online banking and look for an export button near the transaction list. Banks sometimes label QFX or OFX as "Quicken" or "Money" files. If you can get one for the period you need, import it directly and stop reading here. The PDF route is for older months, closed accounts and banks with no export.</p>
+
+<h2 class="text-2xl font-bold mt-10">2. Get the rows into a spreadsheet</h2>
+<ul class="list-disc pl-6 mt-3 space-y-1">
+<li><b>Excel for Microsoft 365 on Windows:</b> <i>Data → Get Data → From File → From PDF</i>, then pick the transaction table. Multi-page statements usually show up as several tables that you append.</li>
+<li><b>Tabula</b> (free): draw a box around the table and export to CSV.</li>
+<li><b>A statement converter:</b> quicker when you have many files.</li>
+</ul>
+<p class="mt-3">Scanned statements are pictures of pages, so they need OCR. Treat OCR output with extra suspicion, because a single misread digit looks perfectly normal in a spreadsheet.</p>
+
+<h2 class="text-2xl font-bold mt-10">3. Check the rows before YNAB sees them</h2>
+<p class="mt-3">It's much easier to fix a file than to clean up an account register. Each statement prints an opening and a closing balance. With signed amounts in column C (money out negative):</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">= opening_balance + SUM(C2:C200) - closing_balance     → should be 0.00</pre>
+<p class="mt-3">If the statement also prints a running balance, put it in column D and enter this next to the second transaction, then fill down:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">=ROUND(D2 + C3 - D3, 2)     → 0 on every good row</pre>
+<p class="mt-3">The first row that isn't zero is where a line was dropped, doubled or misread. Compare that one line with the PDF. This assumes the statement lists the oldest transaction first; if it's newest first, sort it the other way before you check.</p>
+
+<h2 class="text-2xl font-bold mt-10">4. Shape the CSV</h2>
+<p class="mt-3">YNAB matches your columns to its fields: Date, Payee, Memo, Outflow and Inflow. A file with those headers is easy to map:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">Date,Payee,Memo,Outflow,Inflow
+03/14/2026,Corner Hardware,card 4411,42.18,
+03/15/2026,Client transfer,invoice 88,,900.00</pre>
+<p class="mt-3">If you have one signed amount column in C, these two formulas split it:</p>
+<pre class="mt-3 bg-slate-900 text-green-300 rounded-xl p-4 overflow-x-auto text-sm">Outflow:  =IF(C2&lt;0, -C2, "")
+Inflow:   =IF(C2&gt;0, C2, "")</pre>
+<p class="mt-3">Keep one date format all the way down the file, remove the opening and closing balance lines (they aren't transactions), and save as <i>CSV UTF-8</i>. Save one file per account.</p>
+
+<h2 class="text-2xl font-bold mt-10">5. Import on the web</h2>
+<p class="mt-3">CSV import works in the YNAB web app; YNAB's help center says CSV isn't supported on iOS, and file import isn't available on Android. Open the account, start the file import, and confirm in the pop-up that each column is mapped to the right field. If money in and money out appear reversed, which is common with credit card statements, use <i>Swap Inflow and Outflow</i>. YNAB also asks whether to include transactions dated before the account's start date.</p>
+
+<h2 class="text-2xl font-bold mt-10">6. Watch for duplicates and skipped rows</h2>
+<p class="mt-3">According to YNAB's help center, an imported transaction is matched to one you typed by hand when the amount is identical and the dates are within ten days, and repeated imports skip transactions with the same date and amount. That protects you from double entries. It also means you should compare the imported count with your file, especially if you made two identical purchases on one day. YNAB also won't bring back an imported transaction you later deleted, so check the file before the first import.</p>
+<p class="mt-3">Finish by reconciling the account against the closing balance on the last statement. If it matches to the cent, you're done. If it doesn't, check the start date and starting balance first, then look for skipped rows.</p>
+<p class="mt-3">YNAB changes its import screens from time to time, so check its <a class="underline" href="https://support.ynab.com/en_us/file-based-import-a-guide-Bkj4Sszyo" rel="nofollow">File-Based Import article</a> if something looks different. We aren't affiliated with YNAB.</p>
+
+<h2 class="text-2xl font-bold mt-10">When there are many PDFs</h2>
+<p class="mt-3"><b>LedgerProof</b> reads PDF statements on your own computer, merges several files, removes overlapping rows and checks every row against the balances printed on the statement, flagging the ones that don't add up. It exports Excel and CSV; the full version also exports QIF and OFX, which are on YNAB's list. It has no YNAB-specific preset, so with CSV you may need to rename or split columns as in step 4. Statement layouts vary, so try the free version on your own statements first.</p>
+<div class="mt-8 rounded-2xl border-2 border-green-600 p-6 text-center">
+<p class="font-bold text-lg">Try it free first</p>
+<p class="text-slate-600 mt-1">The Lite edition converts 2 statements at a time to Excel and CSV, with the same balance check.</p>
+<a href="https://vektorflow-labs.github.io/ledgerproof/download.html" class="inline-block mt-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3">Download LedgerProof Lite</a>
+<p class="mt-3 text-sm text-slate-600">Or <a class="underline" href="index.html">get the full version</a> ($29 once).</p></div>
+<p class="mt-10 text-sm text-slate-500">Also read: <a class="underline" href="pdf-bank-statement-to-ofx-qif.html">PDF bank statement to OFX/QIF</a> · <a class="underline" href="csv-to-ofx-converter.html">Free CSV to OFX converter</a> · <a class="underline" href="reconcile-bank-statement-in-excel.html">Reconcile a bank statement in Excel</a></p>
+</main>
+<footer class="py-10 text-center text-sm text-slate-500">© VektorFlow Labs · LedgerProof</footer>
+</body></html>
